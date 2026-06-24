@@ -3434,6 +3434,9 @@ func GetSearchProvidersJSON() (string, error) {
 }
 
 func HandleURLWithExtensionJSON(url string) (string, error) {
+	if resolved, err := ResolveToSpotifyURL(url); err == nil && resolved != "" {
+		url = resolved
+	}
 	manager := getExtensionManager()
 	resultWithID, err := manager.HandleURLWithExtension(url)
 	if err != nil {
@@ -3604,6 +3607,9 @@ func HandleURLWithExtensionJSON(url string) (string, error) {
 }
 
 func FindURLHandlerJSON(url string) string {
+	if resolved, err := ResolveToSpotifyURL(url); err == nil && resolved != "" {
+		url = resolved
+	}
 	manager := getExtensionManager()
 	handler := manager.FindURLHandler(url)
 	if handler == nil {

@@ -745,3 +745,26 @@ func (s *SongLinkClient) CheckAvailabilityFromURL(inputURL string) (*TrackAvaila
 
 	return buildTrackAvailabilityFromSongLinkLinks("", links), nil
 }
+
+func ResolveToSpotifyURL(inputURL string) (string, error) {
+	trimmed := strings.TrimSpace(inputURL)
+	if !strings.HasPrefix(trimmed, "http://") && !strings.HasPrefix(trimmed, "https://") {
+		return "", fmt.Errorf("not an HTTP/HTTPS URL")
+	}
+
+	// If it is already a Spotify URL, return it as is
+	if strings.Contains(strings.ToLower(trimmed), "spotify.com/") || strings.Contains(strings.ToLower(trimmed), "spotify:") {
+		return trimmed, nil
+	}
+
+	// Try SongLink API
+	client := NewSongLinkClient()
+	links, err := client.resolveTrackPlatforms(trimmed)
+	if err == nil && links != nil {
+		if spotifyLink, ok := links["spotify"]; ok && spotifyLink.URL != "" {
+			return spotifyLink.URL, nil
+		}
+	}
+
+	return "", fmt.Errorf("could not resolve platform URL to Spotify")
+}
